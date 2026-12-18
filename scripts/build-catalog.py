@@ -4,7 +4,7 @@ from pathlib import Path
 import argparse,hashlib,json,re,shutil,unicodedata,subprocess
 from datetime import datetime,timezone
 from urllib.parse import quote
-EXTENSIONS={'.pdf','.doc','.docx','.ppt','.pptx','.xls','.xlsx','.csv','.txt','.png','.jpg','.jpeg','.webp','.gif','.zip','.mp4','.mp3','.odt','.odp','.rtf','.bmp','.pub','.pps','.notebook','.pages','.tif','.tiff','.mov','.webm','.wav','.ogg','.tsv'}
+EXTENSIONS={'.pdf','.doc','.docx','.ppt','.pptx','.xls','.xlsx','.xlsm','.csv','.txt','.png','.jpg','.jpeg','.webp','.gif','.zip','.mp4','.mp3','.odt','.odp','.rtf','.bmp','.pub','.pps','.notebook','.pages','.tif','.tiff','.mov','.webm','.wav','.ogg','.tsv'}
 TYPES={'exams':'Exams','exam':'Exams','solutions':'Solutions','marking-guides':'Solutions','assessments':'Assessments','lessons':'Lessons','powerpoints':'PowerPoints','worksheets':'Worksheets','programs':'Programs','other':'Other resources'}
 LOCAL={'.pdf','.png','.jpg','.jpeg','.webp','.gif','.bmp','.txt','.csv','.mp4','.mp3'}
 RAW='https://raw.githubusercontent.com/science-vault/school-resource-library/main/'
