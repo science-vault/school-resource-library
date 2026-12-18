@@ -59,6 +59,6 @@ class CatalogueTests(unittest.TestCase):
    f=root/'assessments/Lowerschool/10/Science/Example/Big test.pdf';f.parent.mkdir(parents=True);f.write_bytes(b'%PDF-test'*10000)
    subprocess.run([sys.executable,str(Path(module.__file__)),'--root',str(root)],check=True,capture_output=True)
    self.assertTrue((root/'_site/index.html').exists());self.assertFalse((root/'_site/assessments').exists());self.assertEqual(f.stat().st_size,90000)
-   row=json.loads((root/'_site/catalog.json').read_text())['resources'][0];self.assertEqual(row['title'],'Big test.pdf');self.assertTrue(row['url'].startswith(module.RAW))
+   row=json.loads((root/'_site/catalog.json').read_text())['resources'][0];self.assertEqual(row['title'],'Big test');self.assertEqual(row['filename'],'Big test.pdf');self.assertTrue(row['url'].startswith(module.RAW))
 if __name__=='__main__':unittest.main()
 
