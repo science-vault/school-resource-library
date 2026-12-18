@@ -12,7 +12,7 @@ spec.loader.exec_module(catalog)
 
 
 class NamingTests(unittest.TestCase):
-    def test_exact_filenames_keep_dates_versions_unicode_and_extensions(self):
+    def test_titles_preserve_dates_versions_unicode_and_download_names(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
             folder = root / 'assessments/Physics/12/Example'
@@ -25,9 +25,12 @@ class NamingTests(unittest.TestCase):
             before = [{k: row[k] for k in ('id', 'path', 'url', 'filename', 'type', 'schoolId', 'yearLevel')}
                       for row in data['resources']]
             report = enrich(data, root)
-            self.assertEqual({r['title'] for r in data['resources']}, set(names))
+            self.assertEqual({r['title'] for r in data['resources']}, {
+                'Year 12 Task 3 Marking Key 2024 (2)', 'Énergie & motion V2.0',
+                'Assessment 2023 Final-SOLUTIONS', 'Year 12 Physics · 5', 'A' * 237
+            })
             self.assertTrue(all(r['documentTitle'] == '' for r in data['resources']))
-            self.assertEqual(report['sources'], {'filename': len(names)})
+            self.assertEqual(report['sources'], {'formatted filename and catalogue metadata': len(names)})
             self.assertEqual(before, [{k: row[k] for k in before[0]} for row in data['resources']])
 
     def test_explicit_metadata_title_takes_priority_and_filename_is_retained(self):
@@ -54,7 +57,7 @@ class NamingTests(unittest.TestCase):
             first = json.dumps(data, sort_keys=True)
             enrich(data, root)
             self.assertEqual(json.dumps(data, sort_keys=True), first)
-            self.assertEqual(data['resources'][0]['title'], 'Task_4 (2).pdf')
+            self.assertEqual(data['resources'][0]['title'], 'Task 4 (2)')
 
 
 if __name__ == '__main__':

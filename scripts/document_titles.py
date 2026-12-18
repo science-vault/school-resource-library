@@ -1,15 +1,24 @@
-"""Use original filenames unless an owner explicitly supplies a display title.
-
-Document text and cached heading guesses are deliberately not consulted: an
-incorrect title can hide a task number, version, date or the purpose of a file.
-"""
+"""Use readable catalogue titles while retaining original assessment filenames."""
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
 
-def title_for(row, path=None):
-    return {'title': row['filename'], 'titleSource': 'filename', 'documentTitle': ''}
+def title_for(row):
+    title = Path(row['filename']).stem
+    title = re.sub(r'[_\s]+', ' ', title)
+    title = re.sub(r'(?<=[a-z])(?=[A-Z][a-z])', ' ', title)
+    title = re.sub(r'\b(?:yr|year)\s*(1[012]|[1-9])\b', r'Year \1', title, flags=re.I)
+    title = re.sub(r'\bTask[ -]+(\d+)\b', r'Task \1', title, flags=re.I)
+    title = re.sub(r'\bMK\b', 'Marking Key', title, flags=re.I).strip()
+    if re.fullmatch(r'(?:test|task|exam|assessment|worksheet|scan|document|file|[a-f0-9]{8,64}|\d+)(?:[ -]+\d+)?', title, re.I):
+        subject = row.get('subject')
+        year = row.get('yearLevel')
+        context = ' '.join(part for part in (f'Year {year}' if year else '', subject or '') if part)
+        if context:
+            title = f'{context} · {title}'
+    return {'title': title[:1].upper() + title[1:], 'titleSource': 'formatted filename and catalogue metadata', 'documentTitle': ''}
 
 
 def enrich(catalogue, root):
@@ -31,7 +40,7 @@ def enrich(catalogue, root):
         row.update(result)
         changed += row['title'] != previous
     return {
-        'policy': 'original filenames; explicit metadata titles take priority',
+        'policy': 'readable titles from file and catalogue metadata; explicit titles take priority',
         'total': len(catalogue['resources']),
         'renamed': changed,
         'sources': dict(Counter(row['titleSource'] for row in catalogue['resources'])),
